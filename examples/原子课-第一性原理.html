@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原子课 · 第一性原理</title>
+<style>
+:root{
+  --bg:#F7F8F5;--card:#FFFFFF;--ink:#1A2B33;--muted:#5E6B70;
+  --primary:#0E6E6B;--primary-soft:#E3F0EF;
+  --accent:#D97706;--accent-soft:#FCF0DE;
+  --danger:#B4472F;--danger-soft:#F9E9E4;
+  --think:#3B5BA5;--think-soft:#E8EEF9;
+  --line:#E2E6E2;--radius:14px;
+  --font-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-display:"Noto Serif SC","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.85}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:13px;letter-spacing:.35em;color:var(--primary);text-transform:uppercase;font-weight:700}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,46px);line-height:1.25;margin:.3em 0 .2em}
+h2{font-family:var(--font-display);font-size:28px;margin:1.6em 0 .5em}
+h3{font-family:var(--font-display);font-size:21px;margin:1.2em 0 .4em;padding-left:12px;border-left:4px solid var(--primary)}
+p{margin:.6em 0}
+b{font-weight:700}
+.hero{padding:54px 0 10px;border-bottom:1px solid var(--line)}
+.lead{font-size:19px;color:var(--muted);max-width:44em}
+.layer-tag{display:inline-block;background:var(--ink);color:#fff;font-size:12.5px;letter-spacing:.06em;padding:5px 13px;border-radius:999px;margin-right:8px}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 6px;font-size:13.5px;color:var(--muted)}
+.path span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.path i{color:var(--primary);font-style:normal}
+.def{background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin:24px 0}
+.def .tag{font-size:12px;letter-spacing:.18em;color:var(--primary);font-weight:700;text-transform:uppercase}
+.def p{margin:.4em 0}
+.src{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.src b{color:var(--ink)}
+.takeaway{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin:30px 0}
+.takeaway .tag{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+.takeaway p{font-family:var(--font-display);font-size:19px;margin:.3em 0 0}
+.case{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 24px 20px;margin:22px 0}
+.case .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:8px}
+.case .fbox{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.case .fbox .k{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.case .fbox.hl{border-color:var(--primary);background:var(--primary-soft)}
+.case .fbox.hl .k{color:var(--primary)}
+.case .arrow{align-self:center;color:var(--primary);font-size:22px}
+.case .vs-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.case .vs-col h4{font-family:var(--font-display);font-size:15px;margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.case .vs-col.v1 h4{border-color:var(--muted);color:var(--muted)}
+.case .vs-col.v2 h4{border-color:var(--primary);color:var(--primary)}
+.case .vs-col ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.7}
+.pmnote{background:var(--think-soft);border-radius:10px;padding:14px 18px;margin-top:16px;font-size:15px}
+.pmnote b{color:var(--think)}
+.warn{background:var(--danger-soft);border-radius:10px;padding:14px 18px;margin-top:12px;font-size:15px}
+.warn b{color:var(--danger)}
+
+/* 动手实验室外壳 */
+.lab{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--radius);margin:32px 0;overflow:hidden;box-shadow:6px 6px 0 var(--primary-soft)}
+.lab-head{background:var(--ink);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab-head b{font-weight:700}
+.lab-head .hint{color:#B9C4C7;font-size:13px;margin-left:auto}
+.lab-head .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.lab-body{padding:22px 24px}
+
+/* 判断题 */
+.q{margin:0 0 26px}
+.q:last-child{margin-bottom:0}
+.q .stem{font-weight:700;margin-bottom:12px}
+.q .stem .scn{display:block;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:10px 14px;margin:8px 0 4px;font-size:15px}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 15px;margin:8px 0;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--muted)}
+.opt.correct{border-color:var(--primary);background:var(--primary-soft)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.opt .mark{font-weight:700;margin-right:6px}
+.exp{display:none;font-size:14.5px;border-radius:8px;padding:11px 14px;margin-top:6px}
+.exp.show{display:block}
+.exp.ok{background:var(--primary-soft);color:#0a4f4c}
+.exp.no{background:var(--danger-soft);color:#7d2f1f}
+
+/* 逐步模拟器专属 */
+.sim-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.sim-btn{font:inherit;font-size:14px;font-weight:700;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:10px 18px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.sim-btn:hover{filter:brightness(.97)}
+.sim-btn.on{background:var(--ink);color:#fff}
+.sim-btn.primary{background:var(--accent);border-color:var(--accent);color:#3d2500}
+.sim-btn.primary.on{background:#b5650a;color:#fff}
+.sim-btn:disabled{opacity:.4;cursor:not-allowed}
+.sim-cap{font-size:13px;color:var(--muted);margin-left:auto}
+.sim-stage{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:4px}
+.sim-graph{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px}
+.sim-graph .chain-title{font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sim-graph .chain-title .badge{font-size:11px;letter-spacing:.1em;padding:2px 8px;border-radius:999px;font-family:ui-monospace,monospace;font-weight:700}
+.sim-graph .chain-title .badge.a{background:var(--muted);color:#fff}
+.sim-graph .chain-title .badge.b{background:var(--primary);color:#fff}
+.sim-graph .chain-row{margin-bottom:14px}
+.sim-graph .chain-row:last-child{margin-bottom:4px}
+.chain-node{display:flex;align-items:flex-start;gap:8px;padding:5px 0;position:relative;font-size:13.5px;line-height:1.55;transition:.2s}
+.chain-node .dot{flex:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--line);margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:ui-monospace,monospace;color:transparent;transition:.25s}
+.chain-node .lbl{flex:1}
+.chain-node .lbl b{font-weight:700}
+.chain-node .lbl .sub{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;line-height:1.5}
+.chain-node.active .dot{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--accent-soft);animation:nodepulse 1.2s infinite}
+.chain-node.active .lbl b{color:var(--accent)}
+.chain-node.done .dot{border-color:var(--primary);background:var(--primary);color:#fff}
+.chain-node.done .dot::after{content:"✓"}
+.chain-node.done.fail .dot{border-color:var(--danger);background:var(--danger)}
+.chain-node.done.fail .dot::after{content:"✗"}
+.chain-node.done.fail .lbl b{color:var(--danger);text-decoration:line-through;text-decoration-color:var(--danger-soft)}
+.chain-conn{position:absolute;left:8px;top:24px;bottom:-5px;width:2px;background:var(--line);z-index:0}
+.chain-node:last-child .chain-conn{display:none}
+.chain-node.done .chain-conn{background:var(--primary)}
+.chain-node.done.fail .chain-conn{background:var(--danger)}
+@keyframes nodepulse{0%,100%{box-shadow:0 0 0 4px var(--accent-soft)}50%{box-shadow:0 0 0 8px var(--accent-soft)}}
+.sim-terminal{background:#0F1A1F;border-radius:10px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#9FD0CD;min-height:340px;max-height:380px;overflow-y:auto;line-height:1.8}
+.sim-terminal::-webkit-scrollbar{width:6px}
+.sim-terminal::-webkit-scrollbar-thumb{background:#2A3B40;border-radius:3px}
+.sim-terminal .tline{margin:0;padding:1px 0;word-break:break-word}
+.sim-terminal .tline .prompt{color:#5C7E80;margin-right:6px}
+.sim-terminal .tline.think{color:#7DB7F0}
+.sim-terminal .tline.act{color:#F5B870}
+.sim-terminal .tline.obs{color:#9FE0B6}
+.sim-terminal .tline.fail{color:#F08A8A}
+.sim-terminal .tline.done{color:#9FE0B6;font-weight:700}
+.sim-terminal .tline .tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;margin-right:5px;font-weight:700}
+.sim-terminal .tline.think .tag{background:rgba(123,183,240,.18);color:#7DB7F0}
+.sim-terminal .tline.act .tag{background:rgba(245,184,112,.18);color:#F5B870}
+.sim-terminal .tline.obs .tag{background:rgba(159,224,182,.18);color:#9FE0B6}
+.sim-terminal .tline.fail .tag{background:rgba(240,138,138,.2);color:#F08A8A}
+.sim-terminal .tline.head{color:#fff;border-bottom:1px solid #2A3B40;padding-bottom:6px;margin-bottom:4px;font-weight:700;letter-spacing:.05em}
+.sim-verdict{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sim-verdict .vb{border-radius:10px;padding:12px 14px;font-size:14px;border:1px solid var(--line)}
+.sim-verdict .vb .vk{font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:4px;font-family:ui-monospace,monospace}
+.sim-verdict .vb.a{background:var(--bg)}
+.sim-verdict .vb.b{background:var(--primary-soft);border-color:var(--primary)}
+.sim-verdict .vb.b .vk{color:var(--primary)}
+.sim-verdict .vb .vv{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--ink)}
+.sim-verdict .vb.b .vv{color:var(--primary)}
+
+/* 原子互链 */
+.relnav{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 10px}
+.relcard{flex:1;min-width:220px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--card);text-decoration:none;color:var(--ink)}
+.relcard.off{opacity:.55;cursor:default}
+.relcard .k{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.relcard b{display:block;font-family:var(--font-display);font-size:18px;margin-top:3px;color:var(--primary)}
+.relcard .d{font-size:13.5px;color:var(--muted);margin-top:2px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 60px;color:var(--muted);font-size:13.5px}
+
+button:focus-visible,select:focus-visible,.opt:focus-visible,.relcard:focus-visible,input:focus-visible,.sim-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:720px){.case .vs-row{grid-template-columns:1fr}.case .arrow{transform:rotate(90deg)}select{width:100%}.sim-stage{grid-template-columns:1fr}.sim-verdict{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Hero ===== -->
+  <header class="hero">
+    <div class="eyebrow">原子课 · 底层素养 / 思维方式</div>
+    <h1>第一性原理</h1>
+    <p><span class="layer-tag">第一层 · 懂原理</span><span class="layer-tag">原子 · 思维工具</span></p>
+    <p class="lead">把问题拆到不能再拆、可直接验证的底层事实，从那里重新往上搭结论——但要记住：它<b>成本极高</b>，所以大多数时候该用的是它的反面，类比法。</p>
+    <div class="path">
+      <span><i>①</i> 权威定义</span>→
+      <span><i>②</i> 通俗解释</span>→
+      <span><i>③</i> 项目案例</span>→
+      <span><i>④</i> 实操判断</span>→
+      <span><i>⑤</i> 动手 Demo</span>
+    </div>
+  </header>
+
+  <!-- ===== ① 权威定义 ===== -->
+  <section>
+    <div class="def">
+      <div class="tag">权威定义</div>
+      <p><b>第一性原理（First Principles Thinking）</b>是一种思维方式：它<b>不接受任何"被认为是已知"的结论作为思考起点</b>，而是把问题拆到<b>不可再拆、可直接用物理事实或基本逻辑验证的基本命题</b>，然后从这些基本命题出发<b>重新向上推导结论</b>。它和类比推理（参照已有解法做新产品）是两种对立又互补的工具。</p>
+      <div class="src"><b>出处：</b>亚里士多德《物理学》第一卷（约公元前 350 年）首次系统讨论"ἀρχή"（起始 / 本原）——"在每种探讨中，应回到事物最原始的、自身不能再被推导的本原"；《形而上学》第四卷（Γ 卷）进一步把"不矛盾律"作为最确定的第一原理加以论证。现代工程语境里的流行化，很大程度上来自 Elon Musk 在 2012 年 Kevin Rose 主持的 Foundation 节目访谈里把这套思维方式用于解释 SpaceX 与 Tesla 的工程决策。</div>
+    </div>
+
+    <h2>用大白话讲一遍</h2>
+    <p>一句话本质：<b>别问别人怎么做，问"这件事最底层的事实是什么"，然后从那里重新搭。</b></p>
+    <p>类比法借了别人已经验证过的成果——快、便宜，但天花板是"别人做到过的最好"。第一性原理要你<b>自己</b>验证每一个底层假设——慢、贵，但能到别人没想到的地方。两套工具不冲突，<b>互补</b>。</p>
+    <p style="color:var(--muted)">🔗 <b>相邻原子钩子：</b>这个原子是「<b>类比推理</b>」的反面——上一篇讲的是"什么时候该借用别人验证过的解"，这一篇讲的是"什么时候不能借、必须自己拆到底"。两篇对照着看，你会更清楚 PM 工具箱里这两把刀分别该什么时候拔。</p>
+    <p style="color:var(--muted)">🤖 <b>AI 味钩子：</b>LLM 的「<b>思维链（Chain-of-Thought, CoT）</b>」本质就是机器版的第一性原理——把任务拆到不能再拆的子步骤，每步只基于上一步的事实输出，而不是直接跳到结论。这也是为什么 CoT 比 zero-shot 强：它<b>逼模型走第一性原理的路径</b>，而不是凭训练数据里的相似案例类比着答。</p>
+  </section>
+
+  <!-- ===== ③ 贯穿项目案例 ===== -->
+  <section>
+    <h2>放到我们的项目里看</h2>
+    <p>贯穿项目：<b>母婴电商客评回复助手</b>——帮商家自动处理店铺差评、生成回复。我们看 v1（类比法做出来的）和 v2（第一性原理重做的）差在哪。</p>
+
+    <div class="case">
+      <h3 style="border:none;padding:0;margin:18px 0 4px">v1 vs v2 · 同一个需求，两种思路，两个产品</h3>
+
+      <div class="vs-row">
+        <div class="vs-col v1">
+          <h4>v1 · 类比法的产物</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px">思路：市面上 5 家都做"客服话术模板库 + AI 自动填模板"，那我们也做一个。</p>
+          <div class="flow" style="margin-top:10px">
+            <div class="fbox"><div class="k">输入</div>差评文本</div>
+            <div class="arrow">→</div>
+            <div class="fbox hl"><div class="k">输出</div>三段式回复<br>（道歉 + 解释 + 补偿话术）</div>
+          </div>
+          <ul>
+            <li>2 周上线，对齐行业标杆</li>
+            <li>核心指标：回复率 99%、平均响应时间 8 秒</li>
+            <li>半年后：差评率不降反升，复购率继续跌</li>
+          </ul>
+        </div>
+
+        <div class="vs-col v2">
+          <h4>v2 · 第一性原理重做</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px">思路：不接受"差评处理 = 发回复"，回到"商家回复差评到底图什么"。</p>
+          <div class="flow" style="margin-top:10px">
+            <div class="fbox"><div class="k">拆事实 1</div>商家目标不是"发回复"<br>是"让这位客户下次还来"</div>
+            <div class="arrow">→</div>
+            <div class="fbox"><div class="k">拆事实 2</div>母婴复购周期短<br>差评后 48h = 挽回窗口</div>
+            <div class="arrow">→</div>
+            <div class="fbox hl"><div class="k">拆事实 3</div>回复文本质量与复购<br>几乎无相关（仅 8% 读 &gt;3 行）</div>
+          </div>
+          <ul>
+            <li>重新定义 MVP：<b>差评挽回引擎</b>（不是话术生成器）</li>
+            <li>核心动作：定位挽回窗口 + 生成具体补偿 + 跟踪领取与复购</li>
+            <li>半年后：挽回率 23%、复购率回升 11%</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pmnote"><b>PM 视角：</b>v1 看起来很合理（5 家都这么做、上线快、指标漂亮），但它解决的是"发出回复"这个<b>表层任务</b>，没碰"客户流失"这个<b>真问题</b>。第一性原理的价值不是"显得深刻"，而是<b>把任务重新定义到真问题</b>——这一步是类比法永远给不了的。</div>
+      <div class="warn"><b>注意：</b>"拆事实 3"那 8% 的数字不能拍脑袋——必须有数据支撑（哪怕小样本 A/B 测试）。否则就是披着"第一性原理"皮的拍脑袋。<b>第一性原理 = 拆到底层 + 用证据验证</b>，少了"验证"这一步，就只是另一种形式的想当然。</div>
+    </div>
+  </section>
+
+  <!-- ===== ④ 实操判断题 ===== -->
+  <div class="lab" id="lab-quiz">
+    <div class="lab-head"><span class="dot"></span><b>🟠 动手实验室 1 · 第一性原理判断闯关</b><span class="hint">点选项即时判对错，看每一项为什么</span></div>
+    <div class="lab-body">
+
+      <div class="q">
+        <div class="stem">题 1｜下面哪种做法<b>符合</b>第一性原理？
+          <span class="scn">三位产品经理在讨论同一个需求："我们要不要做客评回复助手 v2"。</span>
+        </div>
+        <button class="opt" data-ok="1"><span class="mark">A.</span>小明："v1 是模板库。我重新拆了'商家回复差评到底图什么'，发现真目标是客户挽回，所以 v2 该做挽回引擎。"
+          <div class="exp ok">✅ 对——他不接受"差评处理 = 模板库"这个被默认的前提，拆到了"商家真实目标"这个不可再分的命题，并从那里重新搭结论。这正是第一性原理的形状：拆到底 + 用证据重搭。</div>
+        </button>
+        <button class="opt" data-ok="0"><span class="mark">B.</span>小红："市面上 5 家标杆都做模板库，我们也做模板库，但要做得更好。"
+          <div class="exp no">❌ 这是<b>类比法</b>——借了别人验证过的解。完全合法的工具，但它<b>不是</b>第一性原理。把它当第一性原理是常见误读：把"抄作业抄得更认真"当成"重新思考问题"。</div>
+        </button>
+        <button class="opt" data-ok="0"><span class="mark">C.</span>小华："我凭直觉觉得应该做客户挽回引擎，模板库那套过时了。"
+          <div class="exp no">❌ 这是<b>直觉</b>，不是第一性原理。直觉可能对、可能错，但它没有走"拆到不可再分的基本命题 → 用证据验证 → 重新搭"这条路径。第一性原理的核心不是结论新，是<b>路径</b>新。</div>
+        </button>
+      </div>
+
+      <div class="q">
+        <div class="stem">题 2｜关于"什么时候该用第一性原理"，下面哪种说法<b>最反直觉但正确</b>？</div>
+        <button class="opt" data-ok="0"><span class="mark">A.</span>"凡是重要决策都应该用第一性原理——它更深刻，所以更好。"
+          <div class="exp no">❌ 错——这是把第一性原理当成"思维升级"，把工具当成信仰。<b>它成本极高</b>：每个底层假设都要你自己验证（看数据、跑实验、做调研）。日常 80% 的产品决策用类比法更快更便宜，留给真正需要结构性突破的那 20%。</div>
+        </button>
+        <button class="opt" data-ok="1"><span class="mark">B.</span>"只在出现结构性矛盾时才动用——比如'产品做得越好但用户越不满''指标都达标但留存反而跌'。"
+          <div class="exp ok">✅ 这就是真正的信号——<b>类比法失效的征兆</b>。当所有标杆都照着做了、指标都漂亮、但结果就是不对，说明这个领域的底层假设集体错了。这时候只有第一性原理能把你从"做得更好的错"里救出来。</div>
+        </button>
+        <button class="opt" data-ok="0"><span class="mark">C.</span>"用了第一性原理就一定能得到更优的解。"
+          <div class="exp no">❌ 错——第一性原理<b>只保证思考过程不被类比束缚</b>，不保证结论对。如果你的底层假设本身就错了（比如"母婴复购周期是 6 个月"，实际是 1-3 个月），第一性原理照样翻车。它给你的是"重新出发的起点"，不是"必然正确的保证"。</div>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== ⑤ 逐步模拟器 Demo ===== -->
+  <div class="lab" id="lab-demo">
+    <div class="lab-head"><span class="dot"></span><b>🟠 动手实验室 2 · 类比 vs 第一性 · 双链路模拟器</b><span class="hint">点运行按钮,看两条思考路径同时展开,亲眼看到深度差在哪</span></div>
+    <div class="lab-body">
+
+      <div class="sim-controls">
+        <button class="sim-btn primary" id="runBoth">⇄ 同步跑双链路</button>
+        <button class="sim-btn" id="runA">▶ 只跑类比法</button>
+        <button class="sim-btn" id="runB">▶ 只跑第一性</button>
+        <button class="sim-btn" id="runC">⚠ 看翻车案例</button>
+        <button class="sim-btn" id="resetSim">↺ 重置</button>
+        <span class="sim-cap">同一个需求:商家让你做"客评回复助手"</span>
+      </div>
+
+      <div class="sim-stage">
+        <div class="sim-graph">
+          <div class="chain-row">
+            <div class="chain-title"><span class="badge a">类比法</span><span>v1 · 模板库</span></div>
+            <div id="chainA"></div>
+          </div>
+          <div class="chain-row">
+            <div class="chain-title"><span class="badge b">第一性原理</span><span>v2 · 挽回引擎</span></div>
+            <div id="chainB"></div>
+          </div>
+        </div>
+        <div class="sim-terminal" id="term">
+          <div class="tline head">▸ 思考过程终端 · 等待运行</div>
+          <div class="tline"><span class="prompt">$</span>点击上方任意按钮,看路径如何逐节点展开</div>
+        </div>
+      </div>
+
+      <div class="sim-verdict" id="verdictBox" style="display:none">
+        <div class="vb a"><div class="vk">类比法产出</div><div class="vv" id="vA">—</div></div>
+        <div class="vb b"><div class="vk">第一性原理产出</div><div class="vv" id="vB">—</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 金句块 ===== -->
+  <div class="takeaway">
+    <div class="tag">深刻理解的一句话</div>
+    <p>第一性原理不是"更深刻的思考方式"，是一种成本极高的、只在类比法集体失效时才值得拔出来的工具。</p>
+  </div>
+
+  <!-- ===== 原子互链 ===== -->
+  <nav class="relnav">
+    <a class="relcard" href="原子课-类比推理.html"><div class="k">← 上一个原子</div><b>类比推理</b><div class="d">借别人验证过的解，是 80% 日常决策的更优工具</div></a>
+    <a class="relcard" href="原子课-假设检验.html"><div class="k">下一个原子 →</div><b>假设检验</b><div class="d">第一性原理拆完之后，每个底层假设都要被验证才算落地</div></a>
+  </nav>
+
+  <footer>
+    原子课体系 · 底层素养 / 思维方式 · 原子「第一性原理」｜贯穿项目：母婴电商客评回复助手｜单文件离线课件，双击即可打开。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  /* ---------- 判断题引擎 ---------- */
+  document.querySelectorAll('.q').forEach(function(q){
+    q.querySelectorAll('.opt').forEach(function(opt){
+      function reveal(){
+        opt.classList.add(opt.getAttribute('data-ok')==='1'?'correct':'wrong');
+        var exp=opt.querySelector('.exp'); if(exp) exp.classList.add('show');
+      }
+      opt.addEventListener('click',reveal);
+      opt.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal();}});
+      opt.setAttribute('tabindex','0');
+    });
+  });
+
+  /* ---------- 逐步模拟器 Demo ---------- */
+  var STEP_MS=850;
+  var SCRIPTS={
+    A:{title:'类比法',final:'客评模板库(2 周上线,回复率 99%)',steps:[
+      {t:'think',label:'看竞品',sub:'5 家标杆都在做客服话术模板库'},
+      {t:'act', label:'抄最佳实践',sub:'三段式:道歉+解释+补偿话术'},
+      {t:'act', label:'工程化',sub:'模板库 + LLM 自动填槽'},
+      {t:'done',label:'结论 v1',sub:'模板库 · 回复率 99%'}
+    ]},
+    B:{title:'第一性原理',final:'差评挽回引擎(6-8 周,挽回率 23%)',steps:[
+      {t:'think',label:'拆任务',sub:'商家回复差评,本质是什么?'},
+      {t:'think',label:'列底层假设',sub:'①商家目标=发回复 ②回复质量→复购'},
+      {t:'act', label:'验证假设',sub:'访谈 12 家 + 埋点阅读长度'},
+      {t:'fail',label:'假设塌陷',sub:'仅 8% 读>3 行;真实目标是复购'},
+      {t:'obs', label:'发现新事实',sub:'48h=挽回窗口,复购周期 1-3 月'},
+      {t:'think',label:'重定义问题',sub:'不是"发回复",是"挽回"'},
+      {t:'act', label:'重搭 MVP',sub:'定位窗口+生成补偿+跟踪复购'},
+      {t:'done',label:'结论 v2',sub:'挽回引擎 · 挽回率 23%'}
+    ]},
+    C:{title:'伪第一性',final:'伪解:跳过验证,路径不可复用',steps:[
+      {t:'think',label:'装样子拆任务',sub:'商家回复差评…本质是挽回(没验证)'},
+      {t:'think',label:'拍脑袋假设',sub:'我觉得商家想要挽回(凭直觉)'},
+      {t:'act', label:'直接重搭',sub:'跳过验证,直接做挽回引擎'},
+      {t:'fail',label:'路径塌陷',sub:'结论可能蒙对,但路径不可复用'}
+    ]}
+  };
+  var TAGS={think:'思考',act:'行动',obs:'发现',fail:'塌陷',done:'结论'};
+  var timers=[];
+
+  function clearAll(){timers.forEach(clearInterval);timers=[];}
+
+  function buildChain(elId,script){
+    var el=document.getElementById(elId);
+    el.innerHTML='';
+    if(!script.steps.length){el.innerHTML='—';return;}
+    script.steps.forEach(function(s,i){
+      var n=document.createElement('div');
+      n.className='chain-node';
+      n.dataset.idx=i;
+      n.dataset.fail=(s.t==='fail')?'1':'0';
+      n.innerHTML='<span class="conn chain-conn"></span>'+
+        '<span class="dot"></span>'+
+        '<span class="lbl"><b>'+(i+1)+'. '+s.label+'</b><span class="sub">'+s.sub+'</span></span>';
+      el.appendChild(n);
+    });
+  }
+
+  function placeholderChain(elId,html){
+    document.getElementById(elId).innerHTML=html||'<div style="font-size:13px;color:var(--muted);padding:14px 0;line-height:1.7">— 未运行 —</div>';
+  }
+
+  function resetChain(elId){
+    document.querySelectorAll('#'+elId+' .chain-node').forEach(function(n){
+      n.classList.remove('active','done','fail');
+    });
+  }
+
+  function logLine(t,text){
+    var term=document.getElementById('term');
+    var d=document.createElement('div');
+    d.className='tline '+t;
+    d.innerHTML='<span class="prompt">&gt;</span><span class="tag">'+TAGS[t]+'</span>'+text;
+    term.appendChild(d);
+    term.scrollTop=term.scrollHeight;
+  }
+
+  function logHead(text){
+    var term=document.getElementById('term');
+    var d=document.createElement('div');
+    d.className='tline head';
+    d.textContent=text;
+    term.appendChild(d);
+    term.scrollTop=term.scrollHeight;
+  }
+
+  function setChainTitle(chainElId,badgeText,titleText){
+    var row=document.getElementById(chainElId).closest('.chain-row');
+    if(!row) return;
+    var badge=row.querySelector('.chain-title .badge');
+    var title=row.querySelector('.chain-title span:last-child');
+    if(badge&&badgeText) badge.textContent=badgeText;
+    if(title&&titleText) title.textContent=titleText;
+  }
+
+  function runScript(scriptKey,chainElId,onDone){
+    var script=SCRIPTS[scriptKey];
+    var i=0;
+    var t;
+    logHead('▸ 运行 '+script.title+' · '+script.steps.length+' 步');
+    function tick(){
+      var nodes=document.querySelectorAll('#'+chainElId+' .chain-node');
+      if(i>=nodes.length){
+        if(nodes.length>0){
+          var last=nodes[nodes.length-1];
+          last.classList.remove('active');
+          last.classList.add('done');
+        }
+        clearInterval(t);
+        if(onDone) onDone();
+        return;
+      }
+      if(i>0){
+        var prev=nodes[i-1];
+        prev.classList.remove('active');
+        prev.classList.add('done');
+      }
+      var cur=nodes[i];
+      if(cur) cur.classList.add('active');
+      var s=script.steps[i];
+      logLine(s.t,(i+1)+'. '+s.label+' — '+s.sub);
+      i++;
+    }
+    tick();
+    t=setInterval(tick,STEP_MS);
+    timers.push(t);
+  }
+
+  function resetAll(){
+    clearAll();
+    buildChain('chainA',SCRIPTS.A);
+    buildChain('chainB',SCRIPTS.B);
+    setChainTitle('chainA','类比法','v1 · 模板库');
+    setChainTitle('chainB','第一性原理','v2 · 挽回引擎');
+    document.getElementById('term').innerHTML='<div class="tline head">▸ 思考过程终端 · 等待运行</div><div class="tline"><span class="prompt">$</span>点击上方任意按钮,看路径如何逐节点展开</div>';
+    document.getElementById('verdictBox').style.display='none';
+    document.querySelectorAll('.sim-btn').forEach(function(b){b.classList.remove('on');});
+  }
+
+  function showVerdict(a,b){
+    document.getElementById('vA').textContent=a||'—';
+    document.getElementById('vB').textContent=b||'—';
+    document.getElementById('verdictBox').style.display='grid';
+  }
+
+  document.getElementById('runA').onclick=function(){
+    resetAll();this.classList.add('on');
+    placeholderChain('chainB');
+    runScript('A','chainA',function(){showVerdict(SCRIPTS.A.final,'— 未运行 —');});
+  };
+  document.getElementById('runB').onclick=function(){
+    resetAll();this.classList.add('on');
+    placeholderChain('chainA');
+    runScript('B','chainB',function(){showVerdict('— 未运行 —',SCRIPTS.B.final);});
+  };
+  document.getElementById('runBoth').onclick=function(){
+    resetAll();this.classList.add('on');
+    runScript('A','chainA',function(){
+      runScript('B','chainB',function(){
+        showVerdict(SCRIPTS.A.final,SCRIPTS.B.final);
+      });
+    });
+  };
+  document.getElementById('runC').onclick=function(){
+    resetAll();this.classList.add('on');
+    placeholderChain('chainA','<div style="font-size:13.5px;color:var(--muted);padding:10px 0;line-height:1.75">对照:真正的第一性原理要 <b style="color:var(--primary)">拆到底 + 用证据验证</b>。<br><br>下面这条路径"看起来像"第一性,但<b style="color:var(--danger)">跳过了验证环节</b>——结论可能蒙对,路径不可复用。</div>');
+    setChainTitle('chainB','伪第一性','翻车案例');
+    buildChain('chainB',SCRIPTS.C);
+    runScript('C','chainB',function(){
+      showVerdict('真第一性:拆+验证+重搭','伪第一性:装样子+拍脑袋');
+    });
+  };
+  document.getElementById('resetSim').onclick=resetAll;
+
+  /* 初始化:节点全灰,学员先扫一眼"4 vs 8"步数差即被冲击到 */
+  buildChain('chainA',SCRIPTS.A);
+  buildChain('chainB',SCRIPTS.B);
+
+})();
+</script>
+</body>
+</html>

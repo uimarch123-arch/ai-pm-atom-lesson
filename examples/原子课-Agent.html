@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原子课 · Agent</title>
+<style>
+:root{
+  --bg:#F7F8F5;--card:#FFFFFF;--ink:#1A2B33;--muted:#5E6B70;
+  --primary:#0E6E6B;--primary-soft:#E3F0EF;
+  --accent:#D97706;--accent-soft:#FCF0DE;
+  --danger:#B4472F;--danger-soft:#F9E9E4;
+  --think:#3B5BA5;--think-soft:#E8EEF9;
+  --line:#E2E6E2;--radius:14px;
+  --font-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-display:"Noto Serif SC","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.85}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:13px;letter-spacing:.35em;color:var(--primary);text-transform:uppercase;font-weight:700}
+h1{font-family:var(--font-display);font-size:clamp(30px,5vw,46px);line-height:1.25;margin:.3em 0 .2em}
+h2{font-family:var(--font-display);font-size:28px;margin:1.6em 0 .5em}
+h3{font-family:var(--font-display);font-size:21px;margin:1.2em 0 .4em;padding-left:12px;border-left:4px solid var(--primary)}
+p{margin:.6em 0}
+b{font-weight:700}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 6px;border-radius:4px;font-size:.92em;color:var(--think)}
+.hero{padding:54px 0 10px;border-bottom:1px solid var(--line)}
+.lead{font-size:19px;color:var(--muted);max-width:44em}
+.layer-tag{display:inline-block;background:var(--ink);color:#fff;font-size:12.5px;letter-spacing:.06em;padding:5px 13px;border-radius:999px;margin-right:8px}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 6px;font-size:13.5px;color:var(--muted)}
+.path span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.path i{color:var(--primary);font-style:normal}
+.def{background:var(--primary-soft);border-left:4px solid var(--primary);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin:24px 0}
+.def .tag{font-size:12px;letter-spacing:.18em;color:var(--primary);font-weight:700;text-transform:uppercase}
+.def p{margin:.4em 0}
+.src{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.src b{color:var(--ink)}
+.takeaway{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:20px 24px;margin:30px 0}
+.takeaway .tag{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+.takeaway p{font-family:var(--font-display);font-size:19px;margin:.3em 0 0}
+.case{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 24px 20px;margin:22px 0}
+.case .vs-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.case .vs-col h4{font-family:var(--font-display);font-size:15px;margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.case .vs-col.v1 h4{border-color:var(--muted);color:var(--muted)}
+.case .vs-col.v2 h4{border-color:var(--primary);color:var(--primary)}
+.case .vs-col ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.7}
+.pmnote{background:var(--think-soft);border-radius:10px;padding:14px 18px;margin-top:16px;font-size:15px}
+.pmnote b{color:var(--think)}
+.warn{background:var(--danger-soft);border-radius:10px;padding:14px 18px;margin-top:12px;font-size:15px}
+.warn b{color:var(--danger)}
+
+/* 动手实验室外壳 */
+.lab{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--radius);margin:32px 0;overflow:hidden;box-shadow:6px 6px 0 var(--primary-soft)}
+.lab-head{background:var(--ink);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab-head b{font-weight:700}
+.lab-head .hint{color:#B9C4C7;font-size:13px;margin-left:auto}
+.lab-head .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.lab-body{padding:22px 24px}
+
+/* 判断题 */
+.q{margin:0 0 26px}
+.q:last-child{margin-bottom:0}
+.q .stem{font-weight:700;margin-bottom:12px}
+.q .stem .scn{display:block;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:10px 14px;margin:8px 0 4px;font-size:15px}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 15px;margin:8px 0;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--muted)}
+.opt.correct{border-color:var(--primary);background:var(--primary-soft)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.opt .mark{font-weight:700;margin-right:6px}
+.exp{display:none;font-size:14.5px;border-radius:8px;padding:11px 14px;margin-top:6px}
+.exp.show{display:block}
+.exp.ok{background:var(--primary-soft);color:#0a4f4c}
+.exp.no{background:var(--danger-soft);color:#7d2f1f}
+
+/* Agent 逐步模拟器专属 */
+.sim-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.sim-btn{font:inherit;font-size:14px;font-weight:700;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.sim-btn:hover{filter:brightness(.97)}
+.sim-btn.on{background:var(--ink);color:#fff}
+.sim-btn.primary{background:var(--accent);border-color:var(--accent);color:#3d2500}
+.sim-btn.primary.on{background:#b5650a;color:#fff}
+.sim-btn:disabled{opacity:.4;cursor:not-allowed}
+.sim-cap{font-size:13px;color:var(--muted);margin-left:auto}
+
+.sim-stage{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:4px}
+.sim-graph{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+.sim-graph .graph-title{font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);letter-spacing:.06em}
+
+.loop-svg{display:block;width:100%;height:auto;max-width:340px;margin:0 auto}
+.loop-svg .node{fill:#fff;stroke:var(--line);stroke-width:2;transition:.25s}
+.loop-svg .node.llm{fill:var(--think-soft);stroke:var(--think)}
+.loop-svg .node.act{fill:var(--accent-soft);stroke:var(--accent)}
+.loop-svg .node.obs{fill:var(--primary-soft);stroke:var(--primary)}
+.loop-svg .node.active{stroke-width:3.5;filter:drop-shadow(0 0 6px currentColor);animation:nodenudge 1.2s infinite}
+.loop-svg .node.llm.active{fill:var(--think);stroke:var(--think)}
+.loop-svg .node.act.active{fill:var(--accent);stroke:var(--accent)}
+.loop-svg .node.obs.active{fill:var(--primary);stroke:var(--primary)}
+.loop-svg .node.fail{fill:var(--danger-soft);stroke:var(--danger)}
+.loop-svg .node.fail.active{fill:var(--danger);stroke:var(--danger)}
+.loop-svg .arrow{stroke:var(--line);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.loop-svg .arrow.active{stroke:var(--accent);stroke-width:2.5}
+.loop-svg text{font-family:var(--font-body);font-size:11px;fill:var(--muted);text-anchor:middle}
+.loop-svg text.strong{fill:var(--ink);font-weight:700;font-size:12px}
+@keyframes nodenudge{0%,100%{filter:drop-shadow(0 0 6px currentColor)}50%{filter:drop-shadow(0 0 12px currentColor)}}
+
+.sim-terminal{background:#0F1A1F;border-radius:10px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#9FD0CD;min-height:340px;max-height:380px;overflow-y:auto;line-height:1.85}
+.sim-terminal::-webkit-scrollbar{width:6px}
+.sim-terminal::-webkit-scrollbar-thumb{background:#2A3B40;border-radius:3px}
+.sim-terminal .tline{margin:0;padding:1px 0;word-break:break-word}
+.sim-terminal .tline .prompt{color:#5C7E80;margin-right:6px}
+.sim-terminal .tline.think{color:#7DB7F0}
+.sim-terminal .tline.act{color:#F5B870}
+.sim-terminal .tline.obs{color:#9FE0B6}
+.sim-terminal .tline.fail{color:#F08A8A}
+.sim-terminal .tline.done{color:#9FE0B6;font-weight:700}
+.sim-terminal .tline .etag{display:inline-block;font-size:10.5px;padding:0 5px;border-radius:3px;margin-right:5px;font-weight:700;letter-spacing:.05em}
+.sim-terminal .tline.think .etag{background:rgba(123,183,240,.18);color:#7DB7F0}
+.sim-terminal .tline.act .etag{background:rgba(245,184,112,.18);color:#F5B870}
+.sim-terminal .tline.obs .etag{background:rgba(159,224,182,.18);color:#9FE0B6}
+.sim-terminal .tline.fail .etag{background:rgba(240,138,138,.2);color:#F08A8A}
+.sim-terminal .tline.head{color:#fff;border-bottom:1px solid #2A3B40;padding-bottom:6px;margin-bottom:4px;font-weight:700;letter-spacing:.05em}
+.sim-terminal .tline.meta{color:#5C7E80;font-style:italic}
+
+.sim-foot{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sim-foot .fb{border-radius:10px;padding:12px 14px;font-size:13.5px;border:1px solid var(--line);background:var(--bg)}
+.sim-foot .fb .fk{font-size:11.5px;letter-spacing:.1em;color:var(--muted);font-weight:700;margin-bottom:4px;font-family:ui-monospace,monospace}
+.sim-foot .fb .fv{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink)}
+
+/* 原子互链 */
+.relnav{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 10px}
+.relcard{flex:1;min-width:220px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--card);text-decoration:none;color:var(--ink);transition:.15s}
+.relcard:hover{border-color:var(--primary)}
+.relcard.off{opacity:.55;cursor:default}
+.relcard .k{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.relcard b{display:block;font-family:var(--font-display);font-size:18px;margin-top:3px;color:var(--primary)}
+.relcard .d{font-size:13.5px;color:var(--muted);margin-top:2px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 60px;color:var(--muted);font-size:13.5px}
+
+button:focus-visible,.opt:focus-visible,.relcard:focus-visible,.sim-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:720px){.case .vs-row{grid-template-columns:1fr}.sim-stage{grid-template-columns:1fr}.sim-foot{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Hero ===== -->
+  <header class="hero">
+    <div class="eyebrow">原子课 · LLM 应用 / 智能体</div>
+    <h1>Agent</h1>
+    <p><span class="layer-tag">第三层 · 能落地</span><span class="layer-tag">原子 · 应用形态</span></p>
+    <p class="lead">让 LLM 自己决定下一步做什么——但代价是<b>不可预测、贵、慢、难调试</b>。所以 80% 的实际场景该用的是它的反面：Workflow。</p>
+    <div class="path">
+      <span><i>①</i> 权威定义</span>→
+      <span><i>②</i> 通俗解释</span>→
+      <span><i>③</i> 项目案例</span>→
+      <span><i>④</i> 实操判断</span>→
+      <span><i>⑤</i> 动手 Demo</span>
+    </div>
+  </header>
+
+  <!-- ===== ① 权威定义 ===== -->
+  <section>
+    <div class="def">
+      <div class="tag">权威定义</div>
+      <p><b>Agent（智能体）</b>是一种 LLM 应用架构：LLM 作为"大脑"，在循环中<b>自主决定下一步做什么</b>——每一步它都会<b>思考（Thought）→ 选择并调用工具（Action）→ 读取返回结果（Observation）→ 再思考</b>，直到任务完成或主动终止。和 Workflow 的根本区别是：Workflow 的步骤是你预先编排好的，<b>Agent 的步骤是 LLM 在运行时动态决定的</b>。</p>
+      <div class="src"><b>出处：</b>ReAct 论文《Reconciling LLMs with Interactive Environments》(Yao et al., 2022, ICLR 2023) 首次提出"Reason + Act 交替"的范式；Lilian Weng 的《LLM Powered Autonomous Agents》(2023-06) 系统化定义 Agent = Brain(LLM) + Memory + Planning + Tool Use；Anthropic《Building Effective Agents》(2024-12) 给出工程视角的判断："Agent 是 LLM 动态决定自己过程的系统"，并明确指出大多数实际场景用 Workflow 就够。</div>
+    </div>
+
+    <h2>用大白话讲一遍</h2>
+    <p>一句话本质：<b>Agent = LLM 在一个"思考-行动-观察"的循环里，自己决定下一步。</b></p>
+    <p>Workflow 像是<b>你写好的菜谱</b>，每一步加什么料都规定死；Agent 像是<b>把厨师丢进厨房</b>，让他看着食材自己决定怎么炒——上限高、下限低。Workflow 处理"步骤可预测"的任务，Agent 处理"步骤不可预测、需要看中间结果决定下一步"的任务。</p>
+    <p style="color:var(--muted)">🔗 <b>相邻原子钩子：</b>这个原子的反面是「<b>Workflow（工作流）</b>」——80% 的 LLM 应用该用 Workflow，因为可预测、可调试、可计价。Agent 是剩下的 20%：步骤真的不可预测时，才值得承担它带来的不确定性。</p>
+    <p style="color:var(--muted)">🤖 <b>AI 味钩子：</b>Agent 的每一步"思考"本质上就是一次被工具增强了的小型「<b>思维链（CoT）</b>」——LLM 输出"我现在该干嘛"的推理，再把这个推理变成一次工具调用。所以 Agent = CoT + 工具循环。这也是为什么 Agent 比"一次性 Prompt"强得多：它把<b>推理-行动-反馈</b>这三件事串成了一个能自我修正的回路。</p>
+  </section>
+
+  <!-- ===== ③ 贯穿项目案例 ===== -->
+  <section>
+    <h2>放到我们的项目里看</h2>
+    <p>贯穿项目：<b>母婴电商客评回复助手</b>——同一条差评，分别用 Workflow 和 Agent 跑一遍，看出差别。</p>
+    <p>场景：客户差评"奶粉第三天还没到，孩子饿得直哭，垃圾店铺"。</p>
+
+    <div class="case">
+      <h3 style="border:none;padding:0;margin:18px 0 4px">Workflow vs Agent · 同一条差评，两种处理路径</h3>
+
+      <div class="vs-row">
+        <div class="vs-col v1">
+          <h4>Workflow 版本</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px">步骤写死在代码里：分类 → 模板 → 回复。</p>
+          <ul>
+            <li>分类器：差评 → "物流类"</li>
+            <li>套物流类模板：道歉 + 查询链接</li>
+            <li>发送，记录"已处理"</li>
+          </ul>
+          <p style="font-size:13px;color:var(--danger);margin-top:8px"><b>结果：</b>没识别"母婴+孩子饿哭"的紧急性，回复像自动发的，客户更愤怒，差评升级。</p>
+        </div>
+
+        <div class="vs-col v2">
+          <h4>Agent 版本</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px">LLM 看情况自己决定下一步——能调 4 个工具。</p>
+          <ul>
+            <li>思考：母婴品类 + 孩子饿哭 = 紧急</li>
+            <li>调订单工具 → 实际 72h 未达</li>
+            <li>调补偿工具 → 20 元券 + 加急</li>
+            <li>生成回复（道歉 + 具体补偿 + 加急单号）</li>
+            <li>判断：是否需要人工升级？→ 否，发送</li>
+          </ul>
+          <p style="font-size:13px;color:var(--primary);margin-top:8px"><b>结果：</b>30 分钟内客户撤销差评，复购留存。</p>
+        </div>
+      </div>
+
+      <div class="pmnote"><b>PM 视角：</b>Workflow 是"把可预测的步骤自动化"，Agent 是"让 LLM 处理不可预测的情况"。<b>判断该用哪个，看的不是"哪个更先进"，而是"这个任务的步骤能不能预先列全"</b>。能列全 → Workflow；列不全、客户一句话能扯出十种情况 → Agent。</div>
+      <div class="warn"><b>注意：</b>Agent 不是"更高级的 Workflow"。它<b>不可预测</b>——同一条差评跑两次可能走完全不同的路径；它<b>贵</b>——每次思考都是一次 LLM 调用，跑 8 步 = 8 次调用；它<b>难调试</b>——出错了你不知道它在哪一步走偏。所以"为了显得智能"上 Agent，是 PM 最常踩的坑。</div>
+    </div>
+  </section>
+
+  <!-- ===== ④ 实操判断题 ===== -->
+  <div class="lab" id="lab-quiz">
+    <div class="lab-head"><span class="dot"></span><b>🟠 动手实验室 1 · Agent 概念判断闯关</b><span class="hint">点选项即时判对错，看每一项为什么</span></div>
+    <div class="lab-body">
+
+      <div class="q">
+        <div class="stem">题 1｜下面哪种说法<b>最准确</b>地描述了 Agent？
+          <span class="scn">四位产品经理在争论"什么算 Agent"。</span>
+        </div>
+        <button class="opt" data-ok="0"><span class="mark">A.</span>"用 GPT-5 而不是 GPT-4 做的应用就是 Agent——模型够强就是 Agent。"
+          <div class="exp no">❌ 错——Agent 是<b>架构选择</b>，不是模型能力。同一个 LLM，套固定流程是 Workflow，套 ReAct 循环才是 Agent。把模型升级当成 Agent，等于把"更聪明的演员"当成"会即兴表演的戏"。</div>
+        </button>
+        <button class="opt" data-ok="1"><span class="mark">B.</span>"LLM 在运行时自己决定下一步调用什么工具、什么时候停——这是 Agent。"
+          <div class="exp ok">✅ 对——<b>动态决定过程</b>是 Agent 的核心定义。Anthropic 的工程视角就是这条：Agent = LLM 自己决定流程的系统。这个"自己决定"是相对于 Workflow 的"流程预先编排"而言的。</div>
+        </button>
+        <button class="opt" data-ok="0"><span class="mark">C.</span>"接了外部 API（数据库、查询接口）的应用就是 Agent。"
+          <div class="exp no">❌ 错——这是"工具调用"，不是 Agent。<b>Workflow 也能调外部 API</b>——区别在于调用顺序是预先编排的（Workflow）还是 LLM 自己决定的（Agent）。把"有工具"等同于"是 Agent"是最常见的混淆。</div>
+        </button>
+      </div>
+
+      <div class="q">
+        <div class="stem">题 2｜关于"什么时候该上 Agent"，下面哪种判断<b>最务实</b>？</div>
+        <button class="opt" data-ok="0"><span class="mark">A.</span>"凡是要显得智能的产品都应该上 Agent——这是趋势。"
+          <div class="exp no">❌ 错——这是<b>"为了显得智能而上 Agent"</b>，PM 最常踩的坑。Agent 不可预测、贵、慢、难调试，没有强需求硬上，必然踩雷。Anthropic 明确说：80% 的实际场景 Workflow 就够。</div>
+        </button>
+        <button class="opt" data-ok="1"><span class="mark">B.</span>"任务步骤真的无法预先列全、需要根据中间结果动态决定下一步时——才上 Agent。"
+          <div class="exp ok">✅ 这才是该上 Agent 的信号——<b>步骤不可预测</b>。比如客户差评能扯出物流/产品/客服/安全等几十种情况，Workflow 写不全；这种场景 Agent 才有价值。步骤可预测的任务（订单查询、固定话术）用 Workflow 永远是更优解。</div>
+        </button>
+        <button class="opt" data-ok="0"><span class="mark">C.</span>"Agent 比 Workflow 高级，所以新项目直接上 Agent，跳过 Workflow。"
+          <div class="exp no">❌ 错——Workflow 不是"低级"，是"<b>可预测、可调试、可计价</b>"。Anthropic、OpenAI 都建议<b>从 Workflow 起步，撞到 Workflow 解决不了的边界再上 Agent</b>。直接上 Agent 等于跳过验证直接进复杂模式，必踩坑。</div>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== ⑤ Agent 逐步模拟器 Demo ===== -->
+  <div class="lab" id="lab-demo">
+    <div class="lab-head"><span class="dot"></span><b>🟠 动手实验室 2 · Agent 思考-行动-观察循环模拟器</b><span class="hint">点运行按钮,看 LLM 在循环里如何逐步决定下一步、什么时候停、什么时候翻车</span></div>
+    <div class="lab-body">
+
+      <div class="sim-controls">
+        <button class="sim-btn primary" id="runAgent">▶ Agent 跑复杂差评</button>
+        <button class="sim-btn" id="runWorkflow">▶ Workflow 跑同一差评</button>
+        <button class="sim-btn" id="runFail">⚠ Agent 失控案例</button>
+        <button class="sim-btn" id="resetSim">↺ 重置</button>
+        <span class="sim-cap">差评:"奶粉第三天还没到,孩子饿得直哭"</span>
+      </div>
+
+      <div class="sim-stage">
+        <div class="sim-graph">
+          <div class="graph-title">ReAct 循环 · 节点状态</div>
+          <svg class="loop-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="#5E6B70"/>
+              </marker>
+            </defs>
+            <!-- 中心 LLM -->
+            <circle class="node llm" id="n-thought" cx="140" cy="140" r="42"/>
+            <text x="140" y="135" class="strong">LLM</text>
+            <text x="140" y="152">思考</text>
+            <!-- Action 右上 -->
+            <rect class="node act" id="n-action" x="218" y="50" width="56" height="40" rx="8"/>
+            <text x="246" y="74" class="strong">行动</text>
+            <!-- Observation 右下 -->
+            <rect class="node obs" id="n-obs" x="218" y="190" width="56" height="40" rx="8"/>
+            <text x="246" y="214" class="strong">观察</text>
+            <!-- Done 下 -->
+            <rect class="node" id="n-done" x="112" y="232" width="56" height="32" rx="8" fill="#fff" stroke="#0E6E6B"/>
+            <text x="140" y="252" class="strong" fill="#0E6E6B">完成</text>
+            <!-- 箭头: thought → action -->
+            <path class="arrow" id="e-1" d="M 175 115 Q 215 95 220 75"/>
+            <!-- action → obs -->
+            <path class="arrow" id="e-2" d="M 246 92 Q 270 140 246 188"/>
+            <!-- obs → thought -->
+            <path class="arrow" id="e-3" d="M 215 215 Q 175 195 170 168"/>
+            <!-- thought → done -->
+            <path class="arrow" id="e-4" d="M 140 184 L 140 230"/>
+          </svg>
+        </div>
+        <div class="sim-terminal" id="term">
+          <div class="tline head">▸ Agent 运行终端 · 等待启动</div>
+          <div class="tline"><span class="prompt">$</span>点击上方按钮,看 LLM 在循环里如何决定下一步</div>
+          <div class="tline meta">└ 可用工具:订单查询 / 补偿系统 / 回复生成 / 人工升级</div>
+        </div>
+      </div>
+
+      <div class="sim-foot">
+        <div class="fb"><div class="fk">本次调用 LLM 次数</div><div class="fv" id="k-llm">—</div></div>
+        <div class="fb"><div class="fk">本次最终决策</div><div class="fv" id="k-end">—</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 金句块 ===== -->
+  <div class="takeaway">
+    <div class="tag">深刻理解的一句话</div>
+    <p>Agent 不是"更智能的 Workflow"，是把"决定下一步"这件事从代码交给了 LLM——你交出可控性的同时，换来了处理未知的能力。</p>
+  </div>
+
+  <!-- ===== 原子互链 ===== -->
+  <nav class="relnav">
+    <a class="relcard" href="原子课-Workflow.html"><div class="k">← 上一个原子</div><b>Workflow（工作流）</b><div class="d">步骤预先编排，可预测可调试——80% 场景的更优解</div></a>
+    <a class="relcard" href="原子课-ReAct.html"><div class="k">下一个原子 →</div><b>ReAct 范式</b><div class="d">Reason + Act 交替，Agent 循环的具体实现范式</div></a>
+  </nav>
+
+  <footer>
+    原子课体系 · LLM 应用 / 智能体 · 原子「Agent」｜贯穿项目：母婴电商客评回复助手｜单文件离线课件，双击即可打开。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  /* ---------- 判断题引擎 ---------- */
+  document.querySelectorAll('.q').forEach(function(q){
+    q.querySelectorAll('.opt').forEach(function(opt){
+      function reveal(){
+        opt.classList.add(opt.getAttribute('data-ok')==='1'?'correct':'wrong');
+        var exp=opt.querySelector('.exp'); if(exp) exp.classList.add('show');
+      }
+      opt.addEventListener('click',reveal);
+      opt.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal();}});
+      opt.setAttribute('tabindex','0');
+    });
+  });
+
+  /* ---------- Agent ReAct 模拟器 ---------- */
+  var STEP_MS=900;
+  var TAGS={thought:'思考',action:'行动',observation:'观察',fail:'失败',done:'完成',meta:'信息'};
+
+  /* 每个事件: {t:类型, text:日志文本, node:点亮的 SVG 节点 id, edge:点亮的箭头 id} */
+  var SCRIPTS={
+    agent:{
+      name:'Agent · 思考-行动-观察循环',
+      llmCount:5,
+      verdict:'已发送:道歉+20元券+加急单号 · 客户 30 分钟内撤销差评',
+      events:[
+        {t:'thought',node:'n-thought',text:'客户差评:"奶粉第三天还没到,孩子饿得直哭"'},
+        {t:'thought',node:'n-thought',text:'关键词:奶粉+孩子饿哭 → 母婴品类紧急,物流投诉'},
+        {t:'action', node:'n-action',edge:'e-1',text:'调用工具:订单查询(order_id=12345)'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'订单承诺 24h 达,实际已 72h,物流状态:滞留'},
+        {t:'thought',node:'n-thought',edge:'e-3',text:'物流延迟属实 + 母婴紧急 → 应给补偿+加急'},
+        {t:'action', node:'n-action',edge:'e-1',text:'调用工具:补偿系统(20 元券,加急标记)'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'补偿已发放,订单已加急,预计 6 小时内送达'},
+        {t:'action', node:'n-action',edge:'e-1',text:'调用工具:回复生成(道歉+补偿+加急单号)'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'回复已生成,语气匹配度 0.92'},
+        {t:'thought',node:'n-thought',edge:'e-3',text:'是否需人工升级? → 客户情绪激烈但补偿已覆盖,否'},
+        {t:'done',node:'n-done',edge:'e-4',text:'任务完成 · 回复已发送'}
+      ]
+    },
+    workflow:{
+      name:'Workflow · 固定步骤',
+      llmCount:2,
+      verdict:'已发送:模板回复(物流类) · 客户更愤怒,差评升级',
+      events:[
+        {t:'meta',text:'└ 步骤 1/3 · 分类器(规则匹配,非 LLM)'},
+        {t:'observation',node:'n-obs',text:'分类结果:物流类'},
+        {t:'meta',text:'└ 步骤 2/3 · 套模板(LLM 调用 #1)'},
+        {t:'action',node:'n-action',text:'生成物流类模板回复(道歉+查询链接)'},
+        {t:'meta',text:'└ 步骤 3/3 · 发送(无 LLM)'},
+        {t:'done',node:'n-done',text:'回复已发送 · 未识别母婴紧急性'}
+      ]
+    },
+    fail:{
+      name:'Agent 失控 · 陷入循环',
+      llmCount:11,
+      verdict:'强制终止 · 调用次数超上限,人工介入',
+      events:[
+        {t:'thought',node:'n-thought',text:'客户差评:"奶粉第三天还没到,孩子饿得直哭"'},
+        {t:'action',node:'n-action',edge:'e-1',text:'调用工具:订单查询'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'订单正常,物流状态:配送中'},
+        {t:'thought',node:'n-thought',edge:'e-3',text:'订单显示正常,但客户说没到 → 重新查一次'},
+        {t:'action',node:'n-action',edge:'e-1',text:'调用工具:订单查询(第 2 次)'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'结果相同:正常配送中'},
+        {t:'thought',node:'n-thought',edge:'e-3',text:'可能数据延迟 → 再查一次确认'},
+        {t:'action',node:'n-action',edge:'e-1',text:'调用工具:订单查询(第 3 次)'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'结果相同'},
+        {t:'thought',node:'n-thought',edge:'e-3',text:'再确认一次...'},
+        {t:'action',node:'n-action',edge:'e-1',text:'调用工具:订单查询(第 4 次)'},
+        {t:'observation',node:'n-obs',edge:'e-2',text:'结果相同'},
+        {t:'fail',node:'n-thought',edge:'e-3',text:'⚠ 同一工具连续调用 ≥ 4 次 · 触发保护机制'},
+        {t:'fail',node:'n-action',text:'⚠ 强制终止 · 转人工介入'}
+      ]
+    }
+  };
+
+  var timer=null;
+
+  function clearTimer(){if(timer){clearInterval(timer);timer=null;}}
+
+  function resetNodes(){
+    ['n-thought','n-action','n-obs','n-done'].forEach(function(id){
+      var n=document.getElementById(id);
+      if(n){n.classList.remove('active','fail');}
+    });
+    ['e-1','e-2','e-3','e-4'].forEach(function(id){
+      var e=document.getElementById(id);
+      if(e){e.classList.remove('active');}
+    });
+  }
+
+  function logLine(ev){
+    var term=document.getElementById('term');
+    var d=document.createElement('div');
+    d.className='tline '+ev.t;
+    d.innerHTML='<span class="prompt">&gt;</span><span class="etag">'+(TAGS[ev.t]||ev.t)+'</span>'+ev.text;
+    term.appendChild(d);
+    term.scrollTop=term.scrollHeight;
+  }
+
+  function logHead(text){
+    var term=document.getElementById('term');
+    var d=document.createElement('div');
+    d.className='tline head';
+    d.textContent=text;
+    term.appendChild(d);
+    term.scrollTop=term.scrollHeight;
+  }
+
+  function resetTerm(){
+    document.getElementById('term').innerHTML=
+      '<div class="tline head">▸ Agent 运行终端 · 等待启动</div>'+
+      '<div class="tline"><span class="prompt">$</span>点击上方按钮,看 LLM 在循环里如何决定下一步</div>'+
+      '<div class="tline meta">└ 可用工具:订单查询 / 补偿系统 / 回复生成 / 人工升级</div>';
+  }
+
+  function runScript(key){
+    clearTimer();
+    resetNodes();
+    resetTerm();
+    var script=SCRIPTS[key];
+    var i=0;
+    logHead('▸ 启动:'+script.name);
+    document.getElementById('k-llm').textContent='...';
+    document.getElementById('k-end').textContent='运行中';
+
+    function tick(){
+      if(i>=script.events.length){
+        document.getElementById('k-llm').textContent=script.llmCount+' 次';
+        document.getElementById('k-end').textContent=script.verdict;
+        clearTimer();
+        return;
+      }
+      var ev=script.events[i];
+      // 之前节点的 active 移除(但 fail 节点保留红色)
+      if(ev.t!=='fail' && ev.t!=='done'){
+        document.querySelectorAll('.loop-svg .node.active').forEach(function(n){
+          if(!n.classList.contains('fail')) n.classList.remove('active');
+        });
+      }
+      var node=document.getElementById(ev.node);
+      if(node){
+        node.classList.add('active');
+        if(ev.t==='fail') node.classList.add('fail');
+      }
+      if(ev.edge){
+        document.querySelectorAll('.loop-svg .arrow.active').forEach(function(a){a.classList.remove('active');});
+        var e=document.getElementById(ev.edge);
+        if(e) e.classList.add('active');
+      }
+      logLine(ev);
+      i++;
+    }
+    tick();
+    timer=setInterval(tick,STEP_MS);
+  }
+
+  document.getElementById('runAgent').onclick=function(){
+    document.querySelectorAll('.sim-btn').forEach(function(b){b.classList.remove('on');});
+    this.classList.add('on');
+    runScript('agent');
+  };
+  document.getElementById('runWorkflow').onclick=function(){
+    document.querySelectorAll('.sim-btn').forEach(function(b){b.classList.remove('on');});
+    this.classList.add('on');
+    runScript('workflow');
+  };
+  document.getElementById('runFail').onclick=function(){
+    document.querySelectorAll('.sim-btn').forEach(function(b){b.classList.remove('on');});
+    this.classList.add('on');
+    runScript('fail');
+  };
+  document.getElementById('resetSim').onclick=function(){
+    clearTimer();
+    resetNodes();
+    resetTerm();
+    document.querySelectorAll('.sim-btn').forEach(function(b){b.classList.remove('on');});
+    document.getElementById('k-llm').textContent='—';
+    document.getElementById('k-end').textContent='—';
+  };
+
+})();
+</script>
+</body>
+</html>

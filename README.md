@@ -6,6 +6,13 @@
 
 核心信条：**一个原子 = 一页课 = 一个可点着玩的直觉。** 抽象概念之所以难，不是因为定义难背，而是因为学员脑子里缺一个"能亲手拨一下、看它怎么变"的模型。这个 skill 的全部工作，就是把每个原子变成那样一页。
 
+<p align="center">
+  <a href="./examples/原子课-Agent.html?autoplay=agent">
+    <img src="./assets/agent-demo.png" width="720" alt="Agent ReAct 循环模拟器 · 运行中截图">
+  </a>
+</p>
+<p align="center"><sub>↑ 点击图片打开在线演示（自动播放 Agent 跑通复杂差评的 ReAct 循环）</sub></p>
+
 ---
 
 ## 为什么做这个
@@ -89,6 +96,25 @@ Claude 会自动加载 skill，走完四步 SOP：
 | [`原子课-Agent.html`](./examples/原子课-Agent.html) | ReAct 循环模拟器 | Agent 在思考-行动-观察循环里如何动态决定下一步、什么时候翻车 |
 
 两份示例共用同一个贯穿项目「母婴电商客评回复助手」，可以横向对照。
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="./examples/原子课-第一性原理.html?autoplay=both">
+        <img src="./assets/first-principles-demo.png" width="100%" alt="第一性原理 · 双链路逐步模拟器运行截图">
+      </a>
+      <sub>↑ 第一性原理 · 双链路逐步模拟器（点击自动播放）</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="./examples/原子课-Agent.html?autoplay=agent">
+        <img src="./assets/agent-demo.png" width="100%" alt="Agent · ReAct 循环模拟器运行截图">
+      </a>
+      <sub>↑ Agent · ReAct 循环模拟器（点击自动播放）</sub>
+    </td>
+  </tr>
+</table>
+
+> **在线预览小贴士**：示例链接里的 `?autoplay=...` 是自动播放参数——打开页面后会自动启动 Demo，不用手动点运行。可选值见各 HTML 里的 `<title>` 提示，例如 `?autoplay=agent` / `?autoplay=workflow` / `?autoplay=fail`（Agent 三条脚本）和 `?autoplay=both`（第一性原理并置运行）。
 
 ---
 

@@ -511,6 +511,14 @@ button:focus-visible,.opt:focus-visible,.relcard:focus-visible,.sim-btn:focus-vi
     document.getElementById('k-end').textContent='—';
   };
 
+  /* 演示模式:?autoplay=agent|workflow|fail 自动启动 Demo */
+  (function(){
+    var m=new URLSearchParams(location.search).get('autoplay');
+    if(!m) return;
+    var btn=document.getElementById('run'+m.charAt(0).toUpperCase()+m.slice(1));
+    if(btn) setTimeout(function(){btn.click();},600);
+  })();
+
 })();
 </script>
 </body>
